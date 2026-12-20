@@ -1,0 +1,42 @@
+name: Annuler la validation des dates du Ramadan
+
+on:
+  workflow_dispatch:
+    inputs:
+      annee:
+        description: "Année hégirienne à repasser en prévisionnel (ex. 1448)"
+        required: true
+        default: "1448"
+
+permissions:
+  contents: write
+
+jobs:
+  annuler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Retirer la validation de ramadan-dates.json
+        env:
+          ANNEE: ${{ inputs.annee }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = 'ramadan-dates.json';
+          const annee = process.env.ANNEE;
+          if (!/^\d{4}$/.test(annee)) throw new Error('Année invalide (ex. 1448)');
+          const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (!(annee in data)) throw new Error('Aucune validation enregistrée pour ' + annee);
+          delete data[annee];
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+          console.log('Validation retirée pour ' + annee);
+          NODE
+      - name: Publier la modification
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ramadan-dates.json
+          git diff --cached --quiet || (git commit -m "Validation du Ramadan ${{ inputs.annee }} annulée" && git push)
