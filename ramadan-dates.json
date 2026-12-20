@@ -1,0 +1,3 @@
+{
+  "_aide": "Quand le début du Ramadan est annoncé, ajoutez une ligne avec l'année hégirienne. Exemple : \"1448\": { \"debut\": \"2027-02-09\", \"jours\": 30, \"source\": \"Grande Mosquée de Paris\", \"annonce\": \"2027-02-07\" }. Remplacez ensuite les valeurs par celles de l'annonce officielle."
+}

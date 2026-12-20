@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramadan : dates, horaires et calendrier de l’iftar</title>
+<meta name="description" content="Dates du prochain Ramadan mises à jour automatiquement, horaires du Fajr et de l’iftar, calendrier à télécharger pour votre agenda.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#0a0a22; --indigo:#17164a; --prune:#352866;
+  --or:#e9b95b; --or-pale:#f6dfa3; --ambre:#e39a45; --emeraude:#3fae96;
+  --parchemin:#f5ead2; --brume:rgba(245,234,210,.7);
+  --verre:rgba(18,17,58,.74); --arc:999px 999px 18px 18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--nuit);color:var(--parchemin);font:400 1.05rem/1.6 'Figtree',system-ui,sans-serif;overflow-x:hidden}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--or-pale);outline-offset:3px}
+#stars{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:clamp(5rem,11vh,7rem) clamp(1.25rem,5vw,4rem) 200px}
+.sky{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#0a0a22 0%,#17164a 38%,#352866 66%,#8a4a63 86%,#e39a45 100%)}
+.hero-inner{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:2rem;align-items:center;max-width:1180px;margin:0 auto;width:100%}
+.arabic{font:400 clamp(2rem,5vw,3.4rem)/1.2 'Amiri',serif;color:var(--or);text-shadow:0 0 28px rgba(233,185,91,.45)}
+h1{font:700 clamp(3.2rem,9.5vw,7rem)/.95 'Amiri',serif;letter-spacing:-.01em;margin:.2rem 0 1rem}
+.chip{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem 1rem;border-radius:999px;font-weight:600;font-size:.95rem;border:1.5px solid var(--ambre);color:var(--or-pale);background:rgba(227,154,69,.12)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--ambre);animation:pulse 1.8s ease-in-out infinite}
+.chip.ok{border-color:var(--emeraude);color:#bff3e5;background:rgba(63,174,150,.16)}
+.chip.ok i{display:none}
+.chip svg{width:16px;height:16px}
+.chip.pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+.range{margin-top:.9rem;font:400 1.35rem/1.3 'Amiri',serif;color:var(--parchemin)}
+.countdown{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.6rem 0 .6rem}
+.cell{min-width:5.4rem;padding:1.1rem .7rem .75rem;text-align:center;border:1.5px solid rgba(233,185,91,.55);border-radius:var(--arc);background:linear-gradient(180deg,rgba(233,185,91,.16),rgba(233,185,91,.02));overflow:hidden}
+.cell b{display:block;font:700 clamp(1.9rem,5vw,2.9rem)/1 'Figtree',sans-serif;font-variant-numeric:tabular-nums}
+.cell span{font-size:.85rem;color:var(--brume)}
+.cell b.tick{animation:tick .4s ease}
+.count-label{font-size:1.1rem;color:var(--brume);min-height:1.7em}
+.fast{margin-top:1.3rem;max-width:34rem}
+.fast-head{display:flex;justify-content:space-between;font-size:.92rem;color:var(--brume);margin-bottom:.7rem}
+.fast-track{position:relative;height:6px;border-radius:9px;background:rgba(245,234,210,.2)}
+.fast-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;background:linear-gradient(90deg,var(--ambre),var(--or-pale));transition:width 1s linear}
+.fast-moon{position:absolute;top:50%;left:0;width:24px;height:24px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px rgba(246,223,163,.9));transition:left 1s linear}
+.where{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:1.8rem;color:var(--brume);font-size:.95rem}
+select{font:500 1rem 'Figtree',sans-serif;color:var(--parchemin);background:rgba(10,10,34,.55);border:1.5px solid rgba(245,234,210,.3);border-radius:999px;padding:.55rem 1rem}
+select option{background:#17164a}
+.btn{font:600 1rem 'Figtree',sans-serif;border:0;border-radius:999px;padding:.85rem 1.6rem;cursor:pointer;color:#2a1a05;background:linear-gradient(135deg,var(--or-pale),var(--or) 60%,var(--ambre));transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(233,185,91,.8)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.ghost{background:transparent;color:var(--parchemin);border:1.5px solid rgba(245,234,210,.35);padding:.55rem 1.1rem;font-weight:500}
+.btn.ghost:hover{box-shadow:none;border-color:var(--or-pale)}
+.btn.line{background:transparent;color:var(--or-pale);border:1.5px solid var(--or)}
+
+.hero-art{position:relative;width:100%;max-width:420px;aspect-ratio:1;justify-self:start;margin-left:2rem}
+.khatam{position:absolute;inset:0;width:100%;height:100%;animation:spin 140s linear infinite}
+.moon-wrap{position:absolute;inset:14% 12%;transform:translate(calc(var(--px,0px)*-1),calc(var(--py,0px)*-1));transition:transform .3s ease-out}
+.moon{width:100%;height:100%;animation:bob 8s ease-in-out infinite;filter:drop-shadow(0 0 34px rgba(246,223,163,.55))}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
+
+.lantern-wrap{position:absolute;top:0;right:clamp(1rem,7vw,6rem);z-index:3;width:150px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:swing 7s ease-in-out infinite;pointer-events:none}
+.chain{width:3px;height:clamp(50px,14vh,150px);background:repeating-linear-gradient(180deg,var(--or) 0 7px,transparent 7px 10px)}
+.lamp{position:relative;width:100%}
+.lamp::before{content:"";position:absolute;left:50%;top:46%;width:380px;height:380px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,181,74,.5),transparent 62%);animation:glow 3.4s ease-in-out infinite;transition:opacity 1.6s}
+.lantern{position:relative;width:100%;display:block;overflow:visible}
+.glassg{transition:filter 1.6s}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite}
+body.dim .lamp::before{opacity:.12;animation:none}
+body.dim .glassg{filter:saturate(.3) brightness(.5)}
+body.iftar .lamp::before{animation:flare 1.2s ease-in-out infinite}
+
+.skyline{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:2;display:block;fill:var(--nuit)}
+
+/* ---------- Sections ---------- */
+main,footer{position:relative;z-index:2}
+section{padding:clamp(3.5rem,8vw,6rem) clamp(1.25rem,5vw,4rem)}
+.wrap{max-width:1080px;margin:0 auto}
+h2{font:700 clamp(2rem,4.5vw,3.1rem)/1.1 'Amiri',serif;margin-bottom:.8rem}
+.lede{max-width:44rem;color:var(--brume);margin-bottom:2.2rem}
+.timeline{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;position:relative}
+.timeline::before{content:"";position:absolute;left:8%;right:8%;top:2.4rem;border-top:2px dashed rgba(233,185,91,.4)}
+.timeline li{position:relative;padding:2.8rem 1.2rem 1.5rem;text-align:center;border:1.5px solid rgba(233,185,91,.4);border-radius:var(--arc);background:var(--verre);backdrop-filter:blur(8px)}
+.timeline li::before{content:"";position:absolute;top:2rem;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--or);box-shadow:0 0 0 6px rgba(233,185,91,.2)}
+.timeline small{display:block;color:var(--brume);font-size:.95rem;margin-top:.9rem}
+.timeline strong{display:block;font:700 clamp(1.4rem,2.6vw,1.9rem)/1.15 'Amiri',serif;margin-top:.9rem}
+.timeline em{display:block;font-style:normal;color:var(--or-pale);font-weight:600;margin-top:.5rem}
+.timeline.flash li{animation:flash 1.2s ease}
+.checked{margin-top:1.6rem;font-size:.95rem;color:var(--brume)}
+
+.table-wrap{max-height:min(70vh,640px);overflow:auto;border-radius:18px;border:1px solid rgba(233,185,91,.3);background:var(--verre);backdrop-filter:blur(8px)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:1;background:#1c1b55;text-align:left;font-weight:600;font-size:.92rem;color:var(--or-pale);padding:.9rem 1rem}
+td{padding:.8rem 1rem;border-top:1px solid rgba(245,234,210,.08)}
+td.iftar{color:var(--or-pale);font-weight:700;font-size:1.08rem}
+tr.past td{opacity:.5}
+tr.today td{background:rgba(233,185,91,.17)}
+tr.today td:first-child{box-shadow:inset 4px 0 var(--or);font-weight:700}
+.live{display:inline-block;width:9px;height:9px;margin-left:.6rem;border-radius:50%;background:var(--ambre);animation:pulse 1.6s ease-in-out infinite}
+.table-wrap:not(.in) tbody tr{opacity:0}
+.table-wrap.in tbody tr{animation:rowin .5s both;animation-delay:calc(var(--i)*22ms)}
+.cal-sub{color:var(--brume);margin:0 0 1.6rem}
+
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.dl p{color:var(--brume);max-width:30rem}
+.dl-card{padding:2rem;border:1.5px solid rgba(233,185,91,.4);border-radius:26px;background:var(--verre);backdrop-filter:blur(8px)}
+.opt{display:flex;align-items:center;gap:.8rem;padding:.55rem 0;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--or)}
+.dl-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+.dl-hint{margin-top:1.1rem;font-size:.92rem;color:var(--brume)}
+
+.dua-card{max-width:640px;margin:0 auto;text-align:center;padding:3.2rem 2rem 2.4rem;border:1.5px solid rgba(233,185,91,.5);border-radius:var(--arc);background:linear-gradient(180deg,rgba(233,185,91,.14),var(--verre))}
+.dua-card h2{font-size:clamp(1.6rem,3.5vw,2.2rem)}
+.dua-ar{font:400 clamp(1.7rem,4vw,2.4rem)/2 'Amiri',serif;color:var(--or-pale);margin:1.2rem 0}
+.dua-card p.fr{color:var(--brume);font-style:italic}
+body.iftar .dua-card{animation:aura 2s ease-in-out infinite}
+
+footer{padding:2.5rem clamp(1.25rem,5vw,4rem) 3rem;text-align:center;color:var(--brume);font-size:.9rem;background:var(--nuit)}
+footer p{max-width:44rem;margin:.3rem auto}
+
+.toast{position:fixed;left:50%;bottom:1.6rem;z-index:80;transform:translate(-50%,160%);max-width:min(92vw,28rem);padding:.9rem 1.4rem;border-radius:16px;background:#1c1b55;border:1.5px solid var(--or);color:var(--parchemin);box-shadow:0 20px 50px -10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.3,1.3,.5,1);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.spark{position:fixed;width:12px;height:12px;background:var(--or-pale);pointer-events:none;z-index:70;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spark 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+
+@keyframes swing{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes glow{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.95)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes flare{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08)}60%{transform:scale(1.06,.95)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@keyframes tick{from{transform:translateY(-40%);opacity:0}to{transform:none;opacity:1}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(63,174,150,.9)}100%{box-shadow:0 0 0 24px rgba(63,174,150,0)}}
+@keyframes aura{0%,100%{box-shadow:0 0 0 rgba(233,185,91,0)}50%{box-shadow:0 0 60px rgba(233,185,91,.55)}}
+@keyframes spark{from{transform:translate(0,0) scale(.4) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(220deg);opacity:0}}
+
+@media (max-width:860px){
+  .hero{padding-top:6.5rem;padding-bottom:150px}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-art{max-width:300px;justify-self:center;margin:0}
+  .lantern-wrap{width:84px;right:4%}
+  .lamp::before{width:220px;height:220px}
+  .timeline{grid-template-columns:1fr}
+  .timeline::before{display:none}
+  .dl{grid-template-columns:1fr}
+  .cell{min-width:4.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .table-wrap:not(.in) tbody tr{opacity:1}
+}
+@media print{
+  #stars,.hero,#dates,#telecharger,#dua,footer,.toast,.cal-sub .noprint{display:none!important}
+  body{background:#fff;color:#000}
+  section{padding:0}
+  h2{color:#000}
+  .table-wrap{max-height:none;overflow:visible;border:0;background:none;backdrop-filter:none}
+  th{position:static;background:#eee;color:#000}
+  td,.cal-sub{color:#000}
+  tr.past td{opacity:1}
+  tr.today td{background:none}
+  td.iftar{color:#000}
+  .table-wrap:not(.in) tbody tr{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<header class="hero" id="top">
+  <div class="sky"></div>
+
+  <div class="lantern-wrap" aria-hidden="true">
+    <div class="chain"></div>
+    <div class="lamp">
+      <svg class="lantern" viewBox="0 0 200 300">
+        <defs>
+          <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b9822f"/><stop offset=".5" stop-color="#f6dfa3"/><stop offset="1" stop-color="#b9822f"/></linearGradient>
+          <radialGradient id="glass" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fff4c4"/><stop offset=".45" stop-color="#ffb54a"/><stop offset="1" stop-color="#b44a1b"/></radialGradient>
+        </defs>
+        <circle cx="100" cy="8" r="7" fill="none" stroke="url(#gold)" stroke-width="3"/>
+        <path d="M64 74 Q100 20 136 74 Z" fill="url(#gold)"/>
+        <rect x="60" y="72" width="80" height="12" rx="4" fill="url(#gold)"/>
+        <g class="glassg">
+          <path d="M66 84 C54 126 46 150 58 186 C64 206 72 222 78 232 L122 232 C128 222 136 206 142 186 C154 150 146 126 134 84 Z" fill="url(#glass)"/>
+          <ellipse class="flame" cx="100" cy="160" rx="16" ry="30" fill="#fff6cf" opacity=".9"/>
+        </g>
+        <g fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round">
+          <path d="M84 84 C76 130 78 190 86 232"/><path d="M100 84 V232"/><path d="M116 84 C124 130 122 190 114 232"/>
+          <path d="M56 128 Q100 138 144 128"/><path d="M52 180 Q100 192 148 180"/>
+        </g>
+        <path d="M70 232 H130 L122 252 H78 Z" fill="url(#gold)"/>
+        <circle cx="100" cy="262" r="7" fill="url(#gold)"/>
+        <path d="M100 269 V288" stroke="url(#gold)" stroke-width="3"/>
+        <path d="M92 288 H108 L104 298 H96 Z" fill="url(#gold)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="arabic" lang="ar" dir="rtl">رمضان كريم</p>
+      <h1 id="h1">Ramadan</h1>
+      <p id="chip" class="chip" role="status"></p>
+      <p id="range" class="range"></p>
+
+      <div id="countdown" class="countdown">
+        <div class="cell" data-u="d"><b>0</b><span>jours</span></div>
+        <div class="cell" data-u="h"><b>0</b><span>heures</span></div>
+        <div class="cell" data-u="m"><b>0</b><span>minutes</span></div>
+        <div class="cell" data-u="s"><b>0</b><span>secondes</span></div>
+      </div>
+      <p id="count-label" class="count-label"></p>
+
+      <div id="fast" class="fast" hidden>
+        <div class="fast-head"><span id="fast-pct"></span><span id="fast-left"></span></div>
+        <div class="fast-track">
+          <div class="fast-fill" id="fast-fill"></div>
+          <svg class="fast-moon" id="fast-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" fill="#f6dfa3"/></svg>
+        </div>
+      </div>
+
+      <div class="where">
+        <label for="city">Horaires pour</label>
+        <select id="city"></select>
+        <button id="geo" class="btn ghost" type="button">Ma position</button>
+      </div>
+    </div>
+
+    <div class="hero-art" id="art" aria-hidden="true">
+      <svg class="khatam" viewBox="0 0 400 400">
+        <g fill="none" stroke="rgba(233,185,91,.45)" stroke-width="1.5">
+          <rect x="70" y="70" width="260" height="260"/>
+          <rect x="70" y="70" width="260" height="260" transform="rotate(45 200 200)"/>
+          <circle cx="200" cy="200" r="190"/>
+          <circle cx="200" cy="200" r="150" stroke-dasharray="2 8"/>
+        </g>
+      </svg>
+      <div class="moon-wrap">
+        <svg class="moon" viewBox="0 0 200 200">
+          <defs>
+            <mask id="cres"><rect width="200" height="200" fill="#fff"/><circle cx="128" cy="86" r="62" fill="#000"/></mask>
+            <radialGradient id="moong" cx="35%" cy="35%"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#e9b95b"/></radialGradient>
+          </defs>
+          <circle cx="96" cy="104" r="72" fill="url(#moong)" mask="url(#cres)"/>
+          <path class="twinkle" d="M150 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#f6dfa3"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <svg class="skyline" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect x="0" y="140" width="1200" height="31"/>
+    <path d="M520 140V108Q520 56 600 56Q680 56 680 108V140Z"/>
+    <path d="M470 140V116Q470 88 505 88Q540 88 540 116V140Z"/>
+    <path d="M660 140V116Q660 88 695 88Q730 88 730 116V140Z"/>
+    <rect x="598" y="34" width="4" height="26"/><circle cx="600" cy="30" r="6"/>
+    <rect x="420" y="46" width="16" height="100"/><rect x="413" y="76" width="30" height="7"/><path d="M420 46L428 14L436 46Z"/>
+    <rect x="764" y="46" width="16" height="100"/><rect x="757" y="76" width="30" height="7"/><path d="M764 46L772 14L780 46Z"/>
+    <rect x="30" y="118" width="60" height="30"/><rect x="100" y="104" width="50" height="44"/><rect x="160" y="124" width="70" height="24"/><rect x="250" y="110" width="44" height="38"/><rect x="310" y="126" width="64" height="22"/>
+    <rect x="830" y="120" width="56" height="28"/><rect x="900" y="104" width="46" height="44"/><rect x="960" y="124" width="70" height="24"/><rect x="1050" y="112" width="50" height="36"/><rect x="1115" y="128" width="70" height="20"/>
+  </svg>
+</header>
+
+<main>
+  <section id="dates">
+    <div class="wrap">
+      <h2>Les dates du Ramadan</h2>
+      <p class="lede" id="dates-note"></p>
+      <ol class="timeline" id="timeline"></ol>
+      <p class="checked" id="checked"></p>
+    </div>
+  </section>
+
+  <section id="calendrier">
+    <div class="wrap">
+      <h2>Calendrier de l’iftar</h2>
+      <p class="cal-sub" id="cal-sub"></p>
+      <div class="table-wrap" id="tw">
+        <table>
+          <thead><tr><th>Jour</th><th>Date</th><th>Fajr</th><th>Iftar</th><th>Durée du jeûne</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap dl">
+      <div>
+        <h2>Emportez-le dans votre agenda</h2>
+        <p>Un seul fichier à importer dans Google Agenda, Apple Calendrier ou Outlook : chaque soir, l’heure exacte de l’iftar, avec un rappel avant la rupture du jeûne.</p>
+      </div>
+      <div class="dl-card">
+        <label class="opt"><input type="checkbox" id="o-iftar" checked> L’iftar chaque soir</label>
+        <label class="opt"><input type="checkbox" id="o-fajr" checked> Le Fajr chaque matin (fin du suhoor)</label>
+        <label class="opt"><input type="checkbox" id="o-key" checked> Premier jour de jeûne et Aïd</label>
+        <label class="opt"><input type="checkbox" id="o-alarm" checked> Un rappel avant chaque événement</label>
+        <div class="dl-actions">
+          <button class="btn" id="btn-ics" type="button">Télécharger le calendrier</button>
+          <button class="btn line" id="btn-print" type="button">Imprimer ou enregistrer en PDF</button>
+        </div>
+        <p class="dl-hint" id="dl-hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="dua">
+    <div class="wrap">
+      <div class="dua-card">
+        <h2>À la rupture du jeûne</h2>
+        <p class="dua-ar" lang="ar" dir="rtl">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</p>
+        <p class="fr">La soif est partie, les veines sont humidifiées et la récompense est établie, si Dieu le veut.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Horaires fournis par l’API Aladhan (méthode de l’UOIF, Fajr à 12°). Si le service est indisponible, la page calcule des horaires approximatifs.</p>
+  <p>Les horaires peuvent différer de quelques minutes de ceux de votre mosquée : référez-vous à elle en cas de doute.</p>
+</footer>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Configuration ================= */
+const CONFIG = {
+  officialFile: 'ramadan-dates.json', // dates officielles, à côté de index.html
+  refreshMs: 30 * 60 * 1000,          // revérification toutes les 30 minutes
+  method: 12                          // 12 = UOIF (France)
+};
+const CITIES = [
+  ['Marseille',43.2965,5.3698],['Aix-en-Provence',43.5297,5.4474],['Paris',48.8566,2.3522],
+  ['Lyon',45.764,4.8357],['Toulouse',43.6047,1.4442],['Nice',43.7102,7.262],
+  ['Montpellier',43.6108,3.8767],['Bordeaux',44.8378,-0.5792],['Nantes',47.2184,-1.5536],
+  ['Lille',50.6292,3.0573],['Strasbourg',48.5734,7.7521]
+].map(([name,lat,lon]) => ({name,lat,lon,tz:'Europe/Paris'}));
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const state = { loc:null, r:null, times:{}, sig:'', lastKind:null, day:'', approx:false };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= Dates & fuseaux ================= */
+const addDays = (iso,n) => { const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const dayDiff = (a,b) => Math.round((Date.parse(a+'T12:00:00Z') - Date.parse(b+'T12:00:00Z')) / 864e5);
+const isoToday = tz => new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date());
+const fmtT = (ts,tz) => new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(ts);
+const fmtD = (iso,o) => new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(iso+'T12:00:00Z'));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function tzOffset(tz,ts){
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(ts))) p[x.type] = x.value;
+  return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second) - Math.floor(ts/1000)*1000;
+}
+function localToTs(iso,h,m,tz){
+  const [y,mo,d] = iso.split('-').map(Number);
+  const guess = Date.UTC(y,mo-1,d,h,m);
+  let ts = guess - tzOffset(tz,guess);
+  ts = guess - tzOffset(tz,ts);
+  return ts;
+}
+
+/* ================= Calendrier hégirien (dates prévisionnelles) ================= */
+const hf = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
+function hijri(iso){
+  const o = {};
+  for (const p of hf.formatToParts(new Date(iso+'T12:00:00Z'))) o[p.type] = p.value;
+  return { d:+o.day, m:+o.month, y:+o.year };
+}
+function computeRamadan(today){
+  let iso = addDays(today,-31);
+  for (let i=0;i<470;i++, iso = addDays(iso,1)){
+    const h = hijri(iso);
+    if (h.m === 9 && h.d === 1){
+      let n = 1;
+      while (hijri(addDays(iso,n)).m === 9) n++;
+      if (addDays(iso,n) >= today) return { start:iso, days:n, hijriYear:h.y };
+    }
+  }
+  return null;
+}
+
+/* ================= Dates officielles ================= */
+async function loadOfficial(){
+  try{
+    const r = await fetch(CONFIG.officialFile + '?t=' + Date.now(), { cache:'no-store' });
+    if (!r.ok) return {};
+    return await r.json();
+  }catch{ return {}; }
+}
+function buildRamadan(official){
+  const today = isoToday(state.loc.tz);
+  const c = computeRamadan(today);
+  const r = { ...c, validated:false, source:'', announced:'' };
+  const o = official && official[c.hijriYear];
+  if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.debut || '')){
+    r.start = o.debut;
+    r.days = +o.jours === 29 ? 29 : 30;
+    r.validated = true;
+    r.source = o.source || 'Annonce officielle';
+    r.announced = o.annonce || '';
+  }
+  r.end = addDays(r.start, r.days-1);
+  r.eid = addDays(r.end, 1);
+  return r;
+}
+
+/* ================= Horaires ================= */
+// Calcul de secours (soleil), utilisé si l'API ne répond pas
+function julian(y,m,d){ if(m<=2){y-=1;m+=12;} const A=Math.floor(y/100),B=2-A+Math.floor(A/4); return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
+function solarTime(iso,lat,lon,angle,ccw){
+  const R = Math.PI/180, [y,m,d] = iso.split('-').map(Number);
+  const D = julian(y,m,d) - lon/360 - 2451545.0;
+  const fix = (a,n) => a - n*Math.floor(a/n);
+  const g = fix(357.529+0.98560028*D,360), q = fix(280.459+0.98564736*D,360);
+  const L = fix(q+1.915*Math.sin(g*R)+0.020*Math.sin(2*g*R),360);
+  const e = 23.439-0.00000036*D;
+  const RA = fix(Math.atan2(Math.cos(e*R)*Math.sin(L*R),Math.cos(L*R))/R/15,24);
+  const eqt = q/15 - RA, decl = Math.asin(Math.sin(e*R)*Math.sin(L*R));
+  const noon = fix(12-eqt,24);
+  const t = Math.acos((-Math.sin(angle*R)-Math.sin(decl)*Math.sin(lat*R))/(Math.cos(decl)*Math.cos(lat*R)))/R/15;
+  const hoursUTC = (ccw ? noon-t : noon+t) - lon/15;
+  return Date.UTC(y,m-1,d) + hoursUTC*36e5;
+}
+const computeTimes = (iso,loc) => ({
+  fajr: Math.round(solarTime(iso,loc.lat,loc.lon,12,true)/6e4)*6e4,
+  maghrib: Math.round(solarTime(iso,loc.lat,loc.lon,0.833,false)/6e4)*6e4,
+  approx: true
+});
+
+async function loadTimes(loc,dates){
+  const out = {}, months = [...new Set(dates.map(d => d.slice(0,7)))];
+  await Promise.all(months.map(async ym => {
+    const [y,m] = ym.split('-');
+    const key = `ramadan.t:${loc.lat.toFixed(2)},${loc.lon.toFixed(2)}:${ym}`;
+    try{
+      let data = null;
+      try{ data = JSON.parse(localStorage.getItem(key)); }catch{}
+      if (!data){
+        const url = `https://api.aladhan.com/v1/calendar/${y}/${+m}?latitude=${loc.lat}&longitude=${loc.lon}&method=${CONFIG.method}&timezonestring=${encodeURIComponent(loc.tz)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('api');
+        const j = await res.json();
+        data = j.data.map(x => ({ d:x.date.gregorian.date, f:x.timings.Fajr.slice(0,5), m:x.timings.Maghrib.slice(0,5) }));
+        try{ localStorage.setItem(key,JSON.stringify(data)); }catch{}
+      }
+      for (const x of data){
+        const [dd,mm,yy] = x.d.split('-'), iso = `${yy}-${mm}-${dd}`;
+        out[iso] = { fajr:localToTs(iso,+x.f.slice(0,2),+x.f.slice(3,5),loc.tz), maghrib:localToTs(iso,+x.m.slice(0,2),+x.m.slice(3,5),loc.tz) };
+      }
+    }catch{}
+  }));
+  state.approx = false;
+  for (const iso of dates){
+    if (!out[iso]){ out[iso] = computeTimes(iso,loc); state.approx = true; }
+  }
+  return out;
+}
+
+/* ================= Rendu ================= */
+const relDays = (iso,today) => {
+  const n = dayDiff(iso,today);
+  if (n === 0) return 'aujourd’hui';
+  if (n === 1) return 'demain';
+  if (n === -1) return 'hier';
+  return n > 0 ? `dans ${n} jours` : `il y a ${-n} jours`;
+};
+
+function renderStatic(flash){
+  const r = state.r, tz = state.loc.tz, today = isoToday(tz);
+  $('#h1').textContent = `Ramadan ${r.hijriYear}`;
+  document.title = `Ramadan ${r.hijriYear} : dates, horaires et calendrier de l’iftar`;
+
+  const chip = $('#chip');
+  chip.className = 'chip' + (r.validated ? ' ok' : '') + (flash ? ' pop' : '');
+  chip.innerHTML = r.validated
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Dates validées : ${r.source}`
+    : `<i></i>Dates prévisionnelles, validation attendue`;
+
+  $('#range').textContent = `Du ${fmtD(r.start,{weekday:'long',day:'numeric',month:'long'})} au ${fmtD(r.end,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;
+
+  $('#dates-note').textContent = r.validated
+    ? `Le début du Ramadan a été annoncé${r.announced ? ' le ' + fmtD(r.announced,{day:'numeric',month:'long',year:'numeric'}) : ''}. Ces dates sont officielles et le calendrier est à jour.`
+    : 'Le début du Ramadan dépend de l’observation de la nouvelle lune. Ces dates sont calculées à l’avance : elles seront remplacées par les dates officielles dès l’annonce, généralement la veille au soir.';
+
+  const items = [
+    ['Premier jour de jeûne', r.start, ''],
+    ['Dernier jour de jeûne', r.end, `${r.days} jours de jeûne`],
+    ['Aïd el-Fitr', r.eid, r.validated ? '' : 'selon l’observation de la lune']
+  ];
+  const tl = $('#timeline');
+  tl.innerHTML = items.map(([label,iso,extra]) =>
+    `<li><small>${label}</small><strong>${cap(fmtD(iso,{weekday:'long',day:'numeric',month:'long'}))}</strong><em>${relDays(iso,today)}</em>${extra ? `<small>${extra}</small>` : ''}</li>`).join('');
+  tl.classList.remove('flash');
+  if (flash){ void tl.offsetWidth; tl.classList.add('flash'); }
+
+  $('#cal-sub').textContent = `Horaires pour ${state.loc.name}, méthode UOIF.` + (state.approx ? ' Horaires approximatifs : le service d’horaires est momentanément injoignable.' : '');
+  $('#dl-hint').textContent = r.validated ? 'Dates validées : votre calendrier est définitif.' : 'Dates encore prévisionnelles : retéléchargez le calendrier après l’annonce officielle.';
+  renderTable();
+  updateChecked();
+}
+
+function renderTable(){
+  const r = state.r, tz = state.loc.tz, today = isoToday(tz);
+  state.day = today;
+  $('#rows').innerHTML = Array.from({length:r.days},(_,i) => {
+    const iso = addDays(r.start,i), t = state.times[iso];
+    const cls = iso === today ? 'today' : iso < today ? 'past' : '';
+    const dur = t.maghrib - t.fajr, h = Math.floor(dur/36e5), m = Math.floor(dur%36e5/6e4);
+    return `<tr class="${cls}" style="--i:${i}"><td>Jour ${i+1}${iso===today?'<span class="live" title="Aujourd’hui"></span>':''}</td><td>${cap(fmtD(iso,{weekday:'short',day:'numeric',month:'short'}))}</td><td>${fmtT(t.fajr,tz)}</td><td class="iftar">${fmtT(t.maghrib,tz)}</td><td>${h} h ${pad(m)}</td></tr>`;
+  }).join('');
+  const tr = $('tr.today');
+  if (tr) $('#tw').scrollTop = Math.max(0, tr.offsetTop - 80);
+}
+
+function updateChecked(){
+  const t = new Date();
+  $('#checked').textContent = `Dates vérifiées à ${pad(t.getHours())}:${pad(t.getMinutes())}. La page contrôle les dates officielles toute seule, il n’y a rien à faire.`;
+}
+
+/* ---------- Compte à rebours ---------- */
+function tick(){
+  const r = state.r; if (!r) return;
+  const tz = state.loc.tz, now = Date.now(), today = isoToday(tz), t = state.times[today];
+  let kind, target;
+  if (today < r.start){ kind = 'before'; target = localToTs(r.start,0,0,tz); }
+  else if (today > r.end){ kind = 'eid'; }
+  else if (now < t.fajr){ kind = 'predawn'; target = t.fajr; }
+  else if (now < t.maghrib){ kind = 'fasting'; target = t.maghrib; }
+  else if (addDays(today,1) > r.end){ kind = 'lastnight'; }
+  else { kind = 'night'; target = state.times[addDays(today,1)].fajr; }
+
+  if (today !== state.day && state.times[r.start]) renderTable();
+
+  const label = $('#count-label'), cd = $('#countdown');
+  cd.hidden = kind === 'eid' || kind === 'lastnight';
+  const next = addDays(today,1), nt = state.times[next];
+  label.textContent = ({
+    before: 'avant le premier jour de jeûne',
+    predawn: `avant le Fajr de ${fmtT(t?.fajr,tz)}`,
+    fasting: `avant l’iftar de ${fmtT(t?.maghrib,tz)}`,
+    night: `avant le prochain Fajr de ${nt ? fmtT(nt.fajr,tz) : ''}. Bonne soirée !`,
+    lastnight: 'Dernière soirée du Ramadan. L’Aïd est attendu demain, selon l’observation de la lune.',
+    eid: 'Aïd moubarak ! Que vos jeûnes et vos prières soient acceptés.'
+  })[kind];
+
+  if (target){
+    const diff = Math.max(0, target - now);
+    const v = { d:Math.floor(diff/864e5), h:Math.floor(diff%864e5/36e5), m:Math.floor(diff%36e5/6e4), s:Math.floor(diff%6e4/1e3) };
+    for (const cell of cd.children){
+      const u = cell.dataset.u, b = cell.firstElementChild, val = String(u === 'd' ? v.d : pad(v[u]));
+      cell.hidden = u === 'd' && kind !== 'before';
+      if (b.textContent !== val){
+        b.textContent = val;
+        if (!reduce){ b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
+      }
+    }
+  }
+
+  const fast = $('#fast');
+  fast.hidden = kind !== 'fasting';
+  if (kind === 'fasting'){
+    const p = Math.min(1, Math.max(0,(now - t.fajr)/(t.maghrib - t.fajr)));
+    $('#fast-fill').style.width = (p*100)+'%';
+    $('#fast-moon').style.left = (p*100)+'%';
+    $('#fast-pct').textContent = `Jeûne du jour : ${Math.round(p*100)} %`;
+    const left = t.maghrib - now;
+    $('#fast-left').textContent = `encore ${Math.floor(left/36e5)} h ${pad(Math.floor(left%36e5/6e4))}`;
+  }
+
+  document.body.classList.toggle('dim', kind === 'fasting');
+  if (state.lastKind === 'fasting' && kind !== 'fasting' && kind !== 'predawn') celebrate();
+  state.lastKind = kind;
+}
+
+/* ---------- Effets ---------- */
+function burst(x,y,n){
+  if (reduce) return;
+  for (let i=0;i<n;i++){
+    const s = document.createElement('i');
+    s.className = 'spark';
+    const a = Math.random()*Math.PI*2, d = 60 + Math.random()*140;
+    s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d - 30}px;width:${8+Math.random()*10}px;height:${8+Math.random()*10}px`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+}
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 6000);
+}
+function celebrate(){
+  document.body.classList.add('iftar');
+  toast('Saha ftourkoum ! Bonne rupture du jeûne.');
+  burst(innerWidth*.75, 220, 46);
+  setTimeout(() => burst(innerWidth*.45, 260, 30), 500);
+  setTimeout(() => document.body.classList.remove('iftar'), 14000);
+}
+
+/* ---------- Étoiles ---------- */
+(function stars(){
+  const cv = $('#stars'), ctx = cv.getContext('2d');
+  let W, H, list = [], shoot = null, nextShoot = performance.now() + 5000;
+  function size(){
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.width = innerWidth*dpr; H = cv.height = innerHeight*dpr;
+    cv.style.width = innerWidth+'px'; cv.style.height = innerHeight+'px';
+    list = Array.from({length:Math.round(innerWidth*innerHeight/9000)},() => ({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.2+.3)*dpr,p:Math.random()*6.28,s:Math.random()*1.5+.4}));
+    if (reduce) draw(0);
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    for (const s of list){
+      const a = .3 + .7*(.5 + .5*Math.sin(t/1000*s.s + s.p));
+      ctx.fillStyle = `rgba(246,223,163,${a})`;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fill();
+    }
+    if (shoot){
+      const k = shoot; k.x += k.vx; k.y += k.vy; k.life--;
+      const g = ctx.createLinearGradient(k.x,k.y,k.x-k.vx*10,k.y-k.vy*10);
+      g.addColorStop(0,'rgba(255,244,200,.95)'); g.addColorStop(1,'rgba(255,244,200,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(k.x,k.y); ctx.lineTo(k.x-k.vx*10,k.y-k.vy*10); ctx.stroke();
+      if (k.life <= 0) shoot = null;
+    } else if (t > nextShoot){
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      shoot = { x:Math.random()*W*.6, y:Math.random()*H*.3, vx:(9+Math.random()*5)*dpr, vy:(4+Math.random()*3)*dpr, life:40 };
+      nextShoot = t + 8000 + Math.random()*8000;
+    }
+  }
+  function loop(t){ draw(t); requestAnimationFrame(loop); }
+  addEventListener('resize', size); size();
+  if (!reduce) requestAnimationFrame(loop);
+})();
+
+/* ---------- Parallaxe douce ---------- */
+addEventListener('pointermove', e => {
+  if (reduce) return;
+  const art = $('#art');
+  art.style.setProperty('--px', ((e.clientX/innerWidth - .5)*22)+'px');
+  art.style.setProperty('--py', ((e.clientY/innerHeight - .5)*14)+'px');
+}, { passive:true });
+
+/* ================= Calendrier .ics ================= */
+const esc = s => s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const utc = ts => new Date(ts).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function fold(line){
+  const enc = new TextEncoder(); let out = '', cur = '', len = 0;
+  for (const ch of line){
+    const b = enc.encode(ch).length;
+    if (len + b > 73){ out += cur + '\r\n '; cur = ''; len = 1; }
+    cur += ch; len += b;
+  }
+  return out + cur;
+}
+function buildICS(){
+  const r = state.r, loc = state.loc, tz = loc.tz;
+  const o = { iftar:$('#o-iftar').checked, fajr:$('#o-fajr').checked, key:$('#o-key').checked, alarm:$('#o-alarm').checked };
+  const note = r.validated ? '' : '\nDates prévisionnelles : retéléchargez le calendrier après l’annonce officielle.';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//Ramadan ${r.hijriYear}//FR`,'CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'X-WR-CALNAME:'+esc(`Ramadan ${r.hijriYear} : ${loc.name}`),'X-WR-TIMEZONE:'+tz];
+  const stamp = utc(Date.now()), seq = Math.floor(Date.now()/864e5);
+  const ev = (uid,lines,alarm) => {
+    L.push('BEGIN:VEVENT','UID:'+uid+'@ramadan.drissou13','DTSTAMP:'+stamp,'SEQUENCE:'+seq,...lines);
+    if (alarm && o.alarm) L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(alarm.text),'TRIGGER:-PT'+alarm.min+'M','END:VALARM');
+    L.push('END:VEVENT');
+  };
+  const compact = iso => iso.replace(/-/g,'');
+  if (o.key){
+    ev('debut-'+compact(r.start),[`DTSTART;VALUE=DATE:${compact(r.start)}`,`DTEND;VALUE=DATE:${compact(addDays(r.start,1))}`,'SUMMARY:'+esc('🌙 Premier jour de Ramadan'),'DESCRIPTION:'+esc(`Début du jeûne${note}`),'TRANSP:TRANSPARENT']);
+    ev('aid-'+compact(r.eid),[`DTSTART;VALUE=DATE:${compact(r.eid)}`,`DTEND;VALUE=DATE:${compact(addDays(r.eid,1))}`,'SUMMARY:'+esc('✨ Aïd el-Fitr'),'DESCRIPTION:'+esc(`Fin du Ramadan, selon l’observation de la lune.${note}`),'TRANSP:TRANSPARENT']);
+  }
+  for (let i=0;i<r.days;i++){
+    const iso = addDays(r.start,i), t = state.times[iso];
+    if (o.fajr) ev('fajr-'+compact(iso),[`DTSTART:${utc(t.fajr)}`,`DTEND:${utc(t.fajr+10*6e4)}`,'SUMMARY:'+esc('🌅 Fajr, début du jeûne'),'DESCRIPTION:'+esc(`Jour ${i+1} du Ramadan. Fajr à ${fmtT(t.fajr,tz)} (${loc.name}).${note}`)],{min:30,text:'Fajr dans 30 minutes : dernier repas avant le jeûne'});
+    if (o.iftar) ev('iftar-'+compact(iso),[`DTSTART:${utc(t.maghrib)}`,`DTEND:${utc(t.maghrib+25*6e4)}`,'SUMMARY:'+esc('🌙 Iftar, rupture du jeûne'),'DESCRIPTION:'+esc(`Jour ${i+1} du Ramadan. Iftar à ${fmtT(t.maghrib,tz)} (${loc.name}).${note}`)],{min:15,text:'Iftar dans 15 minutes'});
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function downloadICS(e){
+  if (!state.r) return;
+  const o = ['#o-iftar','#o-fajr','#o-key'].some(s => $(s).checked);
+  if (!o){ toast('Cochez au moins une option pour créer le calendrier.'); return; }
+  const blob = new Blob([buildICS()],{type:'text/calendar;charset=utf-8'});
+  const slug = state.loc.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `ramadan-${state.r.hijriYear}-${slug}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const b = e.currentTarget.getBoundingClientRect();
+  burst(b.left + b.width/2, b.top + b.height/2, 22);
+  toast('Calendrier téléchargé : ouvrez le fichier pour l’ajouter à votre agenda.');
+}
+$('#btn-ics').addEventListener('click', downloadICS);
+$('#btn-print').addEventListener('click', () => {
+  $('#tw').classList.add('in');
+  window.print();
+});
+
+/* ================= Lieu ================= */
+function setupCities(){
+  const sel = $('#city');
+  const list = CITIES.slice();
+  if (!list.some(c => c.name === state.loc.name)) list.unshift(state.loc);
+  sel.innerHTML = list.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+  sel.value = state.loc.name;
+  sel.onchange = () => {
+    const c = list.find(x => x.name === sel.value);
+    if (c) changeLoc(c);
+  };
+}
+function changeLoc(c){
+  state.loc = c;
+  try{ localStorage.setItem('ramadan.loc',JSON.stringify(c)); }catch{}
+  state.lastKind = null;
+  setupCities();
+  refresh(true);
+}
+$('#geo').addEventListener('click', () => {
+  if (!navigator.geolocation){ toast('La géolocalisation n’est pas disponible sur cet appareil.'); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => changeLoc({ name:'Ma position', lat:+p.coords.latitude.toFixed(4), lon:+p.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    () => toast('Position refusée : choisissez une ville dans la liste.'),
+    { timeout:10000 }
+  );
+});
+
+/* ================= Démarrage et mise à jour automatique ================= */
+async function refresh(force){
+  const official = await loadOfficial();
+  const r = buildRamadan(official);
+  const sig = JSON.stringify([r.start,r.days,r.validated,state.loc.name,state.loc.lat]);
+  if (!force && sig === state.sig){ updateChecked(); return; }
+  const becameValid = state.r && !state.r.validated && r.validated;
+  const dates = Array.from({length:r.days+1},(_,i) => addDays(r.start,i));
+  state.times = await loadTimes(state.loc,dates);
+  state.r = r; state.sig = sig;
+  renderStatic(becameValid);
+  tick();
+  if (becameValid){
+    toast('Les dates officielles viennent d’être validées : le calendrier est à jour.');
+    burst(innerWidth/2, 180, 40);
+  } else if (state.sig && !force && state.lastKind !== null){
+    toast('Les dates ont été mises à jour.');
+  }
+}
+
+function init(){
+  try{ const s = JSON.parse(localStorage.getItem('ramadan.loc')); if (s && isFinite(s.lat) && isFinite(s.lon) && s.tz) state.loc = s; }catch{}
+  if (!state.loc) state.loc = CITIES[0];
+  setupCities();
+  const tw = $('#tw');
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver((es,ob) => { if (es[0].isIntersecting){ tw.classList.add('in'); ob.disconnect(); } },{threshold:.15}).observe(tw);
+  } else tw.classList.add('in');
+  refresh(true);
+  setInterval(tick, 1000);
+  setInterval(() => refresh(false), CONFIG.refreshMs);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+}
+init();
+})();
+</script>
+</body>
+</html>
