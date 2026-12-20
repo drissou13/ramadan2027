@@ -1,0 +1,47 @@
+name: Valider les dates du Ramadan
+
+on:
+  workflow_dispatch:
+    inputs:
+      annee:
+        description: "Année hégirienne (ex. 1448)"
+        required: true
+        default: "1448"
+      debut:
+        description: "Premier jour de jeûne (AAAA-MM-JJ)"
+        required: true
+      jours:
+        description: "Nombre de jours de jeûne"
+        required: true
+        type: choice
+        default: "30"
+        options: ["29", "30"]
+      source:
+        description: "Source de l'annonce"
+        required: true
+        default: "Grande Mosquée de Paris"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Mettre à jour ramadan-dates.json
+        env:
+          ANNEE: ${{ inputs.annee }}
+          DEBUT: ${{ inputs.debut }}
+          JOURS: ${{ inputs.jours }}
+          SOURCE: ${{ inputs.source }}
+        run: node scripts/update-dates.mjs
+      - name: Publier la modification
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ramadan-dates.json
+          git diff --cached --quiet || (git commit -m "Dates du Ramadan ${{ inputs.annee }} validées" && git push)
